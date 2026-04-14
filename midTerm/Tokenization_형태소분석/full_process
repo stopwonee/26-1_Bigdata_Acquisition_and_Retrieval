@@ -1,0 +1,44 @@
+#문자데이터 전처리: 토큰화 -> 정제 -> 정규화
+import re
+from konlpy.tag import Okt
+
+okt = Okt()
+
+stopwords = ['의', '가', '이', '은', '들', '는', '좀', '잘', '걍', '과', '도', '를', '으로', '자', '에', '와', '한', '하다']
+
+def preprocessKoreanText(text, extractNouns=False):
+    testText = okt.morphs(text)
+    print("[0단계] 모든 형태소 추출: ", testText)
+    print("===============")
+
+    text = re.sub(r"[^ㄱ-ㅎㅏ-ㅣ가-힣\s]", "", text)
+    print("[1단계] 한글과 공백만 남기고 전부 제거(= 공백으로 대체): ", text)
+    print("===============")
+
+    text = re.sub(r'\s+', ' ', text).strip()
+    #'': 공백(\s)을 빈 문자열로 바꿈 -> 공백 삭제, .strip() -> 문자열의 양쪽 끝을 잘라 정리. (for detail)
+    print("[2단계] 중복 공백 제거: ", text)
+    print("===============")
+
+    if extractNouns:
+        tokens = okt.nouns(text)
+        print("[3단계] 형태소 분석과 명사 추출: ", tokens)
+        print("===============")
+
+    else: #extractNouns=False 일때
+        tokens = okt.morphs(text, stem=True)
+        print("[3단계] 형태소 분석과 명사 추출: ", tokens)
+        print("===============")
+
+    tokens = [word for word in tokens if word not in stopwords and len(word) > 1]
+
+    return tokens
+
+sampleText = "귀여운 덕새가 책을 읽는다."
+tokens1 = preprocessKoreanText(sampleText, extractNouns=False)
+print("형태소 분석 기반 전처리: ", tokens1)
+print("=/=/=/=/=/=/=/=/=/=/=/=/=/=/=")
+
+tokens2 = preprocessKoreanText(sampleText, extractNouns=True) #문장에서 명사만 뽑고싶을때
+print("형태소 분석 기반 전처리: ", tokens2)
+print("===============")

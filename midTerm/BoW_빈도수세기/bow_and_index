@@ -1,0 +1,40 @@
+#BoW + 인덱스 생성
+
+def bulidingBOW(document):
+    document = document.replace('.', '')
+    #함수로 입력받은 document 변수는 온점을 공백으로 대체함.
+    #정제단계
+    stopwords = ['의', '가', '이', '은', '들', '는', '좀', '잘', '걍', '과', 
+                '도', '를', '으로', '자', '에', '와', '한', '하다', '을']
+    tokens = okt.morphs(document)
+    tokens = [word for word in tokens if word not in stopwords]
+
+    wordIndex = {} #딕셔너리, {}는 딕셔너리 선언시에만 사용!
+    bow = [] #카운트 리스트 -> 몇번 나왔는가?
+
+    for word in tokens:
+        if word not in wordIndex.keys():
+    #딕셔너리에 등장한적 없는 새로운 단어면
+            wordIndex[word] = len(wordIndex)
+    #딕셔너리 맨뒤에 추가
+            bow.insert(len(wordIndex) - 1, 1)
+    #새로운 단어가 추가되었으니 개수를 세어야 함.
+    #len()은 길이를 세는것으로 1부터 시작, 인덱스는 0부터 시작 => 1차이가 남
+    #insert(어디에, 무엇을), 인덱스를 기준으로 움직이는 함수.
+    #len()과 인덱스의 차이를 없애주어야 새로 등록된 애의 개수를 정확히 셀 수 있음.
+    #새로 등장한 애 개수를 1로 세어줌.
+            print(word)
+            print(bow)
+            print("-" * 5)
+
+        else: #등장한적 있다면
+            index = wordIndex[word]
+            bow[index] = bow[index] + 1 #개수만 추가해주세요
+            print(word)
+    return wordIndex, bow
+
+
+text = "귀여운 덕성이가 책을 읽는다. 덕성이는 책을 좋아한다."
+wordIndex, bow = bulidingBOW(text)
+print(wordIndex)
+print(bow)

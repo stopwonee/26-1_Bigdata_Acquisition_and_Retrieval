@@ -1,0 +1,141 @@
+#sample.html 파일업로드
+#pip install bs4
+#pip install lxml
+from urllib.request import urlopen
+from bs4 import BeautifulSoup
+from google.colab import drive
+drive.mount('/content/drive')
+
+with open('/sample.html', 'r', encoding='utf-8') as file:
+    html_content = file.read() #html 문자열 뭉치를 가지고 옴.
+
+#BeautifulSoup 라이브러리 이용
+soup = BeautifulSoup(html_content, 'html.parser') #갖고 온 긴글 뭉치를 파이썬에 내장된 html.parser라는 도구로 분석하라는 뜻.
+#BeautifulSoup이란 라이브러리에서 BeautifulSoup()이란 클래스를 통해 단순 문자열이었던 텍스트를 유의미한 데이터 구조로 변환함.
+print(soup.prettify())
+#BeautifulSoup() 클래스로 만든 객체 soup의 메서드 .prettify() -> 줄바꿈, 인덴트 등... 보기 좋게 출력해줌!
+
+#========================#
+
+#기초 파싱(1) - 지정된 한개의 태그만을 파싱할 때는 print(soup.태그명)을 이용함.
+print(soup.li) #왜 '학과 소개'만 나올까?
+#soup.태그명 메서드는 문서 전체에서 해당 태그를 찾되,
+#가장 처음 발견되는 "단 하나"만을 가져오는 것.
+#<li> 내용을 전부 갖고 오고 싶으면 .find_all() 메서드를 사용해야 함.
+#soup.태그명, soup.find('li')는 같은 기능을 함. -> 태그 객체를 반환함.
+#.find_all() 메서드는 모든 내용을 반환하므로, 리스트 형식으로 결과를 반환함.
+#만약 해당되는 태그가 없으면 None이 출력됨.
+
+#기초파싱(2) - 지정된 한개의 태그만을 파싱할때는 .find() 메서드를 이용함.
+print("=========== basic parsing method - .find() ==========")
+print(soup.find('h1'))
+print("===========(1) h1 parsing==========")
+print(soup.find(id='faculty'))
+#id는 html 문서 내에서 유일한 존재 -> 특정 요소를 정확히 찾을 때 / 정확히 나타낼 때 이용함.
+print("===========(2) id='faculty' parsing==========")
+print(soup.find(class_='form'))
+#class는 파이썬 예약어
+#BeautifulSoup 라이브러리에서 html의 class 속성을 찾는 용도로 class_를 이용함.
+#언더바를 붙여서 중복을 피했다!
+#class는 html 내에서 여러번 사용됨, 그러나 가장 먼저 나오는 첫번째 것만 반환됨!
+print("===========(3) class_='form' parsing==========")
+print(soup.find(attrs={'type' : 'text'}))
+#type이라는 속성 중에 text라는 속성값을 갖는 태그를 불러오겠다는 의미.
+#print(soup.find(class_=form)) == print(soup.find.(attrs={'class' : 'form'}))
+print("===========(4) attrs={'type' : 'text'} parsing==========")
+
+#기초 파싱(3) - .find_all(): 조건에 맞는 태그를 모두 가져와서 리스트형태로 반환함.
+print(soup.find_all('strong'))
+print("===========")
+print(soup.find_all(class_='form'))
+#.find()와 적은 태그와 속성은 동일한데, 출력되는 내용이 다른 이유는?
+#.find_all()은 모든 태그를, .find()는 첫번째 태그만을 출력하기 때문!
+
+#========================#
+
+#element 파싱 (1) 제목 태그만을 파싱해오는 경우
+for i in range(1, 7): #range(a, b)는 a이상 b미만임에 주의!
+#제목 태그는 <h1>부터 <h6>까지 있기 때문에 제목 태그의 모든 종류를 파싱하겠다는 의미에서
+#for i in range(1, 7)을 작성한 것.
+    for tag in soup.find_all(f"h{i}"):
+        print(f"<h{i}>: {tag.text}")
+#.find_all()는 찾는게 없으면 그냥 빈 리스트를 반환함.
+#-> <h4>~<h6> 내용이 없는 이유 + 없어도 오류가 나지 않는 이유
+
+#element 파싱 (2) 단락 <p> 태그
+print("\n<단락 텍스트>")
+for p in soup.find_all("p"):
+    print("-", p.text.strip())
+#.text: 문자열'만' 파싱해옴 #.strip(): 문자열 앞뒤의 불필요한 공백을 제거
+
+#element 파싱 (3) 하이퍼링크 <a> 태그
+print("\n<하이퍼링크>")
+for a in soup.find_all("a"):
+    print(f"- 텍스트: {a.text.strip()}, 링크: {a.get('href')}")
+    #href의 속성값을 가져오라는 뜻.
+    #get(찾을 속성, 기본반환값): 특정값을 가져오는 메서드, 값이 없으면 기본반환값(별다른 설정이 없으면 None)을 반환함.
+
+#element 파싱 (4) 이미지 <img> 태그
+print("\n<이미지 정보>")
+for img in soup.find_all("img"):
+    print(f"- src: {img.get('src')}, alt: {img.get('alt')}")
+#src =source, 이미지의 경로나 링크 / alt: 이미지에 대한 설명
+
+#element 파싱 (5) ul과 li
+print("\n<리스트 항목>")
+for ul in soup.find_all("ul"):
+    items = ul.find_all("li")
+    for li in items:
+        print("-", li.text.strip())
+#html 전체 -> ul -> ul 속 li -> li 속 글자만, 양옆 불필요한 공백 없이
+
+#element 파싱 (6) ol과 li
+print("\n<교수진 소개>")
+for ol in soup.find_all("ol"):
+#soup = html전체 문서를 파싱해온 것: html에서 ol을 전부 찾아라!
+    for li in ol.find_all("li"):
+#ol의 하위 요소로 li가 들어감.
+#ol에서 li를 모두 찾아라! -> ol이 아닌 다른 태그에 있는 li는 찾지 않음.
+        print("-", li.text.strip())
+
+#element 파싱 (7) 테이블 데이터
+#html의 테이블은 <table> -> <tr> (row, 행) -> <th> (제목 칸) -> <td> (내용 칸)으로 구성되어있음.
+print("\n<개설 교과목 테이블>")
+table = soup.find("table") #가장 먼저 나오는 테이블을 가져와라 (=교과목 테이블을 타겟팅한 꼴)
+if table: #만약 테이블을 찾았다면 코드 실행하라 => 안전장치, 에러로 인한 프로그램 중단 방지
+    headers = [th.text.strip() for th in table.find_all("th")]
+#리스트 컴프리헨션, table의 모든 th를 양옆 공백 제거하여 문자만을 뽑아와서 리스트로 저장하라.
+#[]: 리스트, (): 튜플, {}: 딕셔너리 #튜플은 수정이 불가능함.
+    print(" | ".join(headers))
+#header, 즉 리스트에 저장한 th 태그의 문자에 |를 더해서 출력하라
+#join(): 리스트에 흩어진 문자열들에 특정 문자를 사이에 끼워 넣어 하나의 문장으로 합치는 기능을 수행함.
+#-> 사이에 끼워 넣는 문자가 핵심, >>"중간에 넣을 문자".join(문자열 리스트)<< 꼴로 사용함.
+    for row in table.find_all("tr")[1:]:
+#1번행부터(0번째 행을 제외하고) table 태그의 "tr 태그"를 전부 가져와서 리스트를 만들어라.
+#리스트의 구성요소 각각은 하나의 태그(밑 하위 요소를 모두 품고 있음)
+#tr태그는 row라는 반복을 위한 변수에 대응됨. > 반복변수가 태그처럼 기능할 수 있음.
+        cells = [td.text.strip() for td in row.find_all("td")]
+#반복을 위한 변수 row에는 tr 태그가 대응되므로, 그 tr태그 밑에 있는 td 태그를 가져올 수 있음.
+#반복을 위한 변수 row를 재사용한 것이지만, 사실상 tr태그를 가리키는 것!
+        print(" | ".join(cells))
+
+#element 파싱 (8) 입력 Form
+print("\n<문의하기 폼>")
+form = soup.find("form")
+if form:
+    inputs = form.find_all(["input", "textarea"])
+#form 태그에서 input 태그와 textarea 태그를 모두 뽑고 inputs라는 변수에 대응시켜
+#.find_all() 안에 리스트[]: 리스트 안 요소를 or로 연결함 -> input or textarea 태그를 찾아라!
+#여러개의 태그를 한번에 찾아야 할 때 사용!
+    for field in inputs: #input 태그 아래에는 또 태그가 있으니까
+#field라는 반복변수가 태그처럼 기능함!!
+        print(f"- name: {field.get('name')}, type: {field.get('type', 'textarea')}")
+#get(찾을 속성, 기본반환값)
+
+#element 파싱 (9) form 그룹핑
+print("\n<form 태그 안의 <div class='form'>에는 어떤 것이 적혀있을까?>")
+form_div = soup.find("div", class_="form")
+#div 태그 중에 form이라는 class를 갖는 가장 첫번째 태그를 잘라 가져와
+if form_div:
+    print(form_div.text.strip())
+#가져온 태그를 양옆 공백 자른 다음 그 안의 문자만 가져와

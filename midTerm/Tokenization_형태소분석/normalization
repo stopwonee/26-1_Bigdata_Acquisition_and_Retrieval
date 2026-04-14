@@ -1,0 +1,11 @@
+#정규화
+from konlpy.tag import Okt
+
+okt = Okt()
+text = "귀여운 덕새가 책을 읽고 있다."
+
+token_stem = okt.morphs(text, stem=True)
+print("어간추출(형태소 단위 쪼개기 + 동사원형화): ", token_stem)
+
+token_raw = okt.morphs(text, stem=False)
+print("원형유지(형태소 단위 쪼개기 + 동사원형화X): ", token_raw)

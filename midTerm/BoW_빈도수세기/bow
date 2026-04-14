@@ -1,0 +1,32 @@
+#BoW = Bag of Words, 단어의 빈도수를 세는 개념임
+from konlpy.tag import Okt
+import re
+
+text = "귀여운 덕성이가 책을 읽는다. 덕성이는 책을 좋아한다."
+
+stopwords = ['의', '가', '이', '은', '들', '는', '좀', '잘', '걍', '과', 
+            '도', '를', '으로', '자', '에', '와', '한', '하다', '을']
+
+text = re.sub(r"[^가-힣\s]", "", text)
+#text에서 한글과 \s, 공백을 제외한 나머지를 찾고, 공백으로 대체하라
+#텍스트 정제(Cleaning) 단계임
+
+okt =Okt()
+
+tokens = okt.morphs(text)
+#순수 한글과 공백(띄어쓰기)만 있는 text를 형태소 단위로 잘라라
+#형태소 분석(tokenization) 단계임
+tokens = [word for word in tokens if word not in stopwords]
+#tokens라는 리스트에는 토큰화한 단어 중 불용어가 없는 단어만 넣어라
+#불용어 제거(stopwords removal) 단계임
+
+bow = {}
+
+for token in tokens: #불용어 제거 단계를 거친 상황에서, tokens의 단어에 대해
+    if token in bow: #bow 리스트에 이미 있는 단어라면 단어개수 +1
+        bow[token]+=1
+    else: #bow 리스트에 없는, 처음 나온 단어라면 bow 리스트에 단어 등록, 1개 등록
+        bow[token]=1
+
+print(f"형태소 기준 토큰화 결과: {tokens}")
+print(f"BoW 벡터: {bow}")

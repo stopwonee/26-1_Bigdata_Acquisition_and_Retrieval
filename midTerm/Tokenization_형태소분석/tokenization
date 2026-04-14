@@ -1,0 +1,46 @@
+#토큰화
+from konlpy.tag import Okt #KoNlpy 이용
+import re #정규표현식 이용
+
+text = "귀여운 덕새가 책을 읽는다."
+
+okt = Okt()
+
+tokens = okt.morphs(text)
+
+print("형태소 기준 토큰화 결과: ", tokens)
+
+#================#
+
+#토큰화 + 형태소 분류
+from konlpy.tag import Okt
+import re
+
+text = "귀여운 덕새가 책을 읽는다."
+
+okt = Okt()
+
+pos_result = okt.pos(text, stem=True) #.pos() -> 쪼개고, 품사 종류까지 나타내라는 뜻 / 형태소 단위로 쪼개기만 하는건 .morphs()임.
+#stem=True-> stemming, 그러니까 어간을 추출하라는 뜻 #=> pos_result는 튜플들의 리스트 형태
+
+independent_tags = ['Noun', 'Verb', 'Adjective', 'Adverb', 'Number', 'Determiner', 'Exclamation']
+#자립형태소의 품사
+
+independent = []
+dependent =[]
+
+for word, tag in pos_result: #어간 추출된 text에서 -- 리스트의 한 요소가 튜플로 이루어져있음.
+#word, tag -> (stem된 문장성분, 품사)에서 자동으로 각각 word는 x 자리에, tag는 y 자리에 있는 요소를 가리킴
+#word, tag가 단순히 반복을 위한 변수일지라도 반복문이 시행되면 실제 튜플 안의 특정 값을 가리키게 됨.
+    if tag in independent_tags: #자립형태소 품사로 정의해둔 품사가 있으면
+        independent.append((word, tag)) #단어와 품사명을 같이 묶어 자립형태소 리스트에 저장함.
+    else:
+        dependent.append((word, tag))
+
+print("자립 형태소: ")
+for w, t in independent:
+    print(f" - {w} ({t})")
+
+print("의존 형태소: ")
+for w, t in dependent:
+    print(f" - {w} ({t})")

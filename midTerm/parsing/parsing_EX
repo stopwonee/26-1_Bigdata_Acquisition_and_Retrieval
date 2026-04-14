@@ -1,0 +1,101 @@
+#주어진 sample.html에서 교수 이름만 출력하는 코드를 작성하라
+facultySection = soup.find("section", id="faculty")
+professors = facultySection.find_all("strong")
+print("<교수진 이름 목록>")
+
+for prof in professors:
+    name = prof.text.strip().replace(" 교수", "")
+    print("-", name)
+
+
+#주어진 url을 이용하여 html을 다운받아 분석하고, 학과의 이름과 url을 파싱하는 코드를 작성하라
+import requests
+from bs4 import BeautifulSoup
+from urllib.parse import urljoin
+
+baseUrl = "http://www.duksung.ac.kr"
+targetUrl = "https://www.duksung.ac.kr/contents/contents.do?ciIdx=3592&menuId=1167"
+
+response = requests.get(targetUrl)
+response.raise_for_status()
+
+soup = BeautifulSoup(response.text, "html.parser")
+deptName = soup.find_all("ul", class_="uni_list")
+
+for deptGroup in deptName:
+    items = deptGroup.find_all("li")
+    for item in items:
+        linkTag = item.find("a")
+        if linkTag:
+            exactName = linkTag.text.strip()
+            if "학부" in exactName:
+                continue
+
+            href = linkTag.get("href")
+            fullUrl = urljoin(baseUrl, href)
+
+            print("=" * 30)
+            print(f"학과명: {exactName}")
+            print(f"URL: {fullUrl}")
+
+
+#학과 url 및 학과 교과목 크롤링
+#!pip install bs4
+#!pip install lxml
+
+from urllib.request import urlopen
+from bs4 import BeautifulSoup
+
+import requests
+from bs4 import BeautifulSoup
+from urllib.parse import urljoin
+
+base_url = "https://www.duksung.ac.kr"
+target_url = "https://www.duksung.ac.kr/contents/contents.do?ciIdx=3592&menuId=1167"
+
+response = requests.get(target_url)
+response.raise_for_status()
+
+soup = BeautifulSoup(response.text, "html.parser")
+
+department_section = soup.find_all("div", class_="mb30 uni_wrap")
+
+department_dict = {}
+
+for section in department_section:
+    aTags = section.find_all("a", href=True)
+    for a in aTags:
+        department_name = a.text.strip()
+        full_url = urljoin(base_url, a["href"])
+
+        if "학부" in department_name:
+            continue
+
+        department_dict[department_name] = full_url
+
+for name, link in department_dict.items():
+    print(f"{name} : {link}")
+
+print("=" * 50)
+print(department_dict.get("디지털소프트웨어공학부"))
+print("=" * 50)
+print(department_dict.get("데이터사이언스학과"))
+print("=" * 50)
+
+response = requests.get(department_dict.get("데이터사이언스학과"))
+response.raise_for_status()
+
+soup = BeautifulSoup(response.text, "html.parser")
+rows = soup.select('table.tbl tbody tr')
+
+subjects2 = []
+
+for row in rows:
+    tds = row.find_all('td')
+    if len(tds) >= 3:
+        subject = tds[2].get_text(strip=True)
+        if '과목' not in subject and '계' not in subject:
+            subjects2.append(subject)
+
+print(subjects2)
+print("=" * 50)
