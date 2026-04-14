@@ -1,4 +1,4 @@
-#주어진 sample.html에서 교수 이름만 출력하는 코드를 작성하라
+#(1)주어진 sample.html에서 교수 이름만 출력하는 코드를 작성하라
 facultySection = soup.find("section", id="faculty")
 professors = facultySection.find_all("strong")
 print("<교수진 이름 목록>")
@@ -8,7 +8,7 @@ for prof in professors:
     print("-", name)
 
 
-#주어진 url을 이용하여 html을 다운받아 분석하고, 학과의 이름과 url을 파싱하는 코드를 작성하라
+#(2)주어진 url을 이용하여 html을 다운받아 분석하고, 학과의 이름과 url을 파싱하는 코드를 작성하라
 import requests
 from bs4 import BeautifulSoup
 from urllib.parse import urljoin
@@ -39,7 +39,7 @@ for deptGroup in deptName:
             print(f"URL: {fullUrl}")
 
 
-#학과 url 및 학과 교과목 크롤링
+#(3)학과 url 및 학과 교과목 크롤링
 #!pip install bs4
 #!pip install lxml
 
